@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0b0d16" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta
+      name="description"
+      content="أفق السرعة HORIZON RUSH — لعبة سباق سيارات ثلاثية الأبعاد عالمية مفتوحة للهاتف."
+    />
+    <title>أفق السرعة | HORIZON RUSH</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312131a'/%3E%3Cpath d='M10 42c8-18 36-18 44 0' stroke='%23ff7a1a' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='24' r='7' fill='%2335e6ff'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <div id="game-root">
+      <canvas id="scene" aria-label="عالم سباق أفق السرعة ثلاثي الأبعاد"></canvas>
+      <canvas id="speedlines" aria-hidden="true"></canvas>
+      <div id="vignette" aria-hidden="true"></div>
+
+      <!-- ============================== HUD ============================== -->
+      <div id="hud" class="hud hidden" aria-live="off">
+        <div class="hud-top">
+          <div class="hud-card event-card">
+            <div class="event-row">
+              <span class="live-dot"></span>
+              <span id="hud-mode">سباق الحلبة</span>
+            </div>
+            <div class="event-sub">
+              <span id="hud-lap">اللفة 1/3</span>
+              <span class="sep">•</span>
+              <span id="hud-time" class="mono">00:00.00</span>
+            </div>
+            <div class="event-best" id="hud-best">أفضل لفة --:--.--</div>
+          </div>
+
+          <div class="position-badge" id="position-badge">
+            <span class="pos-label" id="hud-position-label">المركز</span>
+            <div class="pos-main">
+              <span id="hud-position">6</span><span id="hud-position-total">/6</span>
+            </div>
+          </div>
+
+          <div class="hud-right">
+            <div class="minimap-wrap">
+              <canvas id="minimap" width="140" height="140" aria-label="خريطة الحلبة"></canvas>
+              <span class="north">N</span>
+            </div>
+            <div class="hud-buttons">
+              <button id="pause-btn" class="icon-btn glass" aria-label="إيقاف مؤقت">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="6" y="5" width="4" height="14" rx="1.2" />
+                  <rect x="14" y="5" width="4" height="14" rx="1.2" />
+                </svg>
+              </button>
+              <button id="reset-btn" class="icon-btn glass" aria-label="استرداد السيارة">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 12a8 8 0 1 0 2.6-5.9" />
+                  <path d="M4 4v5h5" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-bottom">
+          <div class="steer-cluster">
+            <button class="touch-btn steer-btn" data-action="steer-left" aria-label="توجيه لليسار">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 5l-7 7 7 7" />
+              </svg>
+            </button>
+            <button class="touch-btn steer-btn" data-action="steer-right" aria-label="توجيه لليمين">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="speedo-cluster">
+            <div id="drift-pop" class="drift-pop"><span id="drift-score">انجراف +0</span></div>
+            <canvas id="speedo" width="140" height="140" aria-label="عداد السرعة"></canvas>
+            <div id="nitro-wrap" class="nitro-wrap">
+              <span class="nitro-label">N₂O</span>
+              <div class="nitro-track"><div id="nitro-fill" class="nitro-fill"></div></div>
+            </div>
+          </div>
+
+          <div class="pedal-cluster">
+            <div class="pedal-side">
+              <button class="touch-btn small-btn nitro-btn" data-action="nitro" aria-label="نيترو">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" /></svg>
+                <span>نيترو</span>
+              </button>
+              <button class="touch-btn small-btn drift-btn" data-action="handbrake" aria-label="انجراف">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 18c2-7 5-10 9-10s5 3 5 7" /><path d="M3 21h6" /></svg>
+                <span>انجراف</span>
+              </button>
+            </div>
+            <button class="touch-btn brake-btn" data-action="brake" aria-label="فرامل">
+              <span>فرامل</span>
+            </button>
+            <button class="touch-btn gas-btn" data-action="throttle" aria-label="دواسة الغاز">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5" /><path d="M6 11l6-6 6 6" /></svg>
+              <span>غاز</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="offroad-warning" class="warning offroad">طريق وعرة — عد إلى الأسفلت</div>
+        <div id="wrongway-warning" class="warning wrongway">↺ اتجاه خاطئ</div>
+        <div class="desktop-hint">
+          <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> أو الأسهم للقيادة</span>
+          <span><kbd>Space</kbd> انجراف</span>
+          <span><kbd>Shift</kbd> نيترو</span>
+          <span><kbd>R</kbd> استرداد</span>
+        </div>
+      </div>
+
+      <!-- ============================== COUNTDOWN ============================== -->
+      <div id="countdown" class="countdown" aria-live="assertive"></div>
+
+      <!-- ============================== TOAST ============================== -->
+      <div id="toast" class="toast" role="status"></div>
+
+      <!-- ============================== LOADING ============================== -->
+      <div id="loading" class="overlay loading-screen">
+        <div class="loading-inner">
+          <div class="loading-logo">
+            <span class="brand-mark big">HR</span>
+            <div>
+              <strong>HORIZON RUSH</strong>
+              <small>أفق السرعة</small>
+            </div>
+          </div>
+          <div class="loading-bar"><div class="loading-fill"></div></div>
+          <p>جارٍ تجهيز المهرجان والطرق المفتوحة…</p>
+        </div>
+      </div>
+
+      <!-- ============================== MAIN MENU ============================== -->
+      <div id="menu" class="overlay menu-overlay hidden">
+        <header class="menu-top">
+          <div class="brand">
+            <span class="brand-mark">HR</span>
+            <div>
+              <strong>HORIZON RUSH</strong>
+              <small>أفق السرعة</small>
+            </div>
+          </div>
+          <div class="menu-stats">
+            <div class="chip credits-chip">
+              <span class="chip-label">الرصيد</span>
+              <strong id="menu-credits">0</strong>
+              <span class="credit-dot">CR</span>
+            </div>
+            <button id="sound-btn" class="icon-btn glass sound-btn" aria-label="تشغيل أو كتم الصوت">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 9v6h4l5 4V5L8 9H4z" />
+                <path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                <path class="slash" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <main class="menu-panel">
+          <div class="eyebrow"><span class="pulse-dot"></span> مهرجان الطرق المفتوحة • 2026</div>
+          <h1 class="hero-title">أفق <span>السرعة</span></h1>
+          <div class="hero-latin">HORIZON RUSH</div>
+          <p class="hero-desc">
+            انطلق في عالم مفتوح مستوحى من المكسيك: طرق متعرجة، غروب ذهبي، سيارات خارقة، وسباقات لا تنتهي.
+          </p>
+          <div class="feature-chips">
+            <span>3 سيارات</span>
+            <span>5 منافسين</span>
+            <span>عالم مفتوح</span>
+            <span>مصمّمة للهاتف</span>
+          </div>
+
+          <div class="menu-actions">
+            <button id="btn-race" class="btn btn-primary">
+              <span class="btn-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4" /><path d="M5 5h13l-2.5 4L18 13H5" /></svg>
+              </span>
+              <span class="btn-text"><strong>ابدأ السباق</strong><small>3 لفّات • 6 سيارات • كأس المهرجان</small></span>
+              <span class="btn-arrow">←</span>
+            </button>
+            <div class="btn-row">
+              <button id="btn-time" class="btn btn-secondary">
+                <span class="btn-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2" /><path d="M9 2h6" /></svg>
+                </span>
+                <span class="btn-text"><strong>تحدي الزمن</strong><small>لفّتان ضد الساعة</small></span>
+              </button>
+              <button id="btn-free" class="btn btn-secondary">
+                <span class="btn-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M15.5 8.5l-2 5-5 2 2-5 5-2z" /></svg>
+                </span>
+                <span class="btn-text"><strong>جولة حرة</strong><small>اجمع لوحات XP</small></span>
+              </button>
+            </div>
+            <button id="btn-garage" class="btn btn-ghost">
+              <span class="btn-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13l2-5.5A2 2 0 0 1 6.9 6h10.2a2 2 0 0 1 1.9 1.5L21 13v5h-3v-2H6v2H3v-5z" /><circle cx="7" cy="14" r="1.2" /><circle cx="17" cy="14" r="1.2" /></svg>
+              </span>
+              <span class="btn-text"><strong>السيارات</strong><small id="menu-car-name">فالكون GT</small></span>
+              <span class="btn-arrow">←</span>
+            </button>
+          </div>
+
+          <div class="menu-footer">
+            <div class="record">
+              <span>أفضل زمن للحلبة</span>
+              <strong id="menu-best-circuit" class="mono">--:--.--</strong>
+            </div>
+            <div class="record">
+              <span>أفضل تحدي زمن</span>
+              <strong id="menu-best-time" class="mono">--:--.--</strong>
+            </div>
+          </div>
+        </main>
+
+        <div class="menu-bottom-hint">أفضل تجربة على الهاتف بالوضع الأفقي • استخدم أزرار اللمس أو لوحة المفاتيح</div>
+      </div>
+
+      <!-- ============================== GARAGE ============================== -->
+      <div id="garage" class="overlay garage-overlay hidden">
+        <div class="garage-panel">
+          <div class="panel-head">
+            <div>
+              <div class="eyebrow"><span class="pulse-dot"></span> المرآب</div>
+              <h2>اختر سيارتك</h2>
+            </div>
+            <button id="garage-close" class="icon-btn glass" aria-label="إغلاق المرآب">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+          </div>
+
+          <div id="garage-cards" class="garage-cards"></div>
+
+          <div class="garage-detail">
+            <div class="garage-info">
+              <div class="garage-name-row">
+                <h3 id="garage-name">فالكون GT</h3>
+                <span id="garage-tag" class="tag">متوازنة</span>
+              </div>
+              <div id="garage-latin" class="garage-latin">FALCON GT</div>
+              <p id="garage-desc">كوبيه شارع خفيفة تجمع بين تسارع قوي وثبات ممتاز على الأسفلت.</p>
+              <div class="swatch-row">
+                <span class="swatch-label">الطلاء</span>
+                <div id="garage-swatches" class="swatches"></div>
+              </div>
+            </div>
+            <div id="garage-stats" class="garage-stats"></div>
+          </div>
+
+          <div class="garage-actions">
+            <button id="garage-confirm" class="btn btn-primary compact">
+              <span class="btn-text"><strong>اعتماد السيارة</strong><small>والعودة إلى المهرجان</small></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================== PAUSE ============================== -->
+      <div id="pause" class="overlay modal-overlay hidden">
+        <div class="modal-card pause-card">
+          <div class="eyebrow centered"><span class="pulse-dot"></span> إيقاف مؤقت</div>
+          <h2>خذ نفساً…</h2>
+          <p class="modal-sub">السباق في انتظارك. يمكنك المتابعة أو إعادة المحاولة.</p>
+          <div class="pause-actions">
+            <button id="pause-resume" class="btn btn-primary compact">
+              <span class="btn-text"><strong>متابعة السباق</strong><small>ارجع إلى الطريق</small></span>
+            </button>
+            <div class="btn-row">
+              <button id="pause-restart" class="btn btn-secondary compact">
+                <span class="btn-text"><strong>إعادة</strong><small>من البداية</small></span>
+              </button>
+              <button id="pause-menu" class="btn btn-secondary compact">
+                <span class="btn-text"><strong>القائمة</strong><small>الخروج للمهرجان</small></span>
+              </button>
+            </div>
+            <button id="pause-sound" class="btn btn-ghost compact sound-toggle">
+              <span class="btn-text"><strong>الصوت</strong><small id="pause-sound-label">مفعّل</small></span>
+            </button>
+          </div>
+          <div class="pause-controls">
+            <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> قيادة</span>
+            <span><kbd>Space</kbd> انجراف</span>
+            <span><kbd>Shift</kbd> نيترو</span>
+            <span><kbd>R</kbd> استرداد</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================== RESULTS ============================== -->
+      <div id="results" class="overlay modal-overlay hidden">
+        <div id="confetti" class="confetti" aria-hidden="true"></div>
+        <div class="modal-card results-card">
+          <div class="results-top">
+            <div id="results-medal" class="medal">🏆</div>
+            <div>
+              <div class="eyebrow"><span class="pulse-dot"></span> <span id="results-mode">سباق الحلبة</span></div>
+              <h2 id="results-title">فوز رائع!</h2>
+              <p id="results-sub" class="modal-sub">أكملت السباق ببراعة.</p>
+            </div>
+          </div>
+
+          <div class="results-hero">
+            <div class="results-place">
+              <span id="results-place-label">المركز</span>
+              <div><strong id="results-place-value">1</strong><span id="results-place-total">/6</span></div>
+            </div>
+            <div class="results-reward">
+              <span>المكافأة</span>
+              <div><strong id="results-reward">+0</strong><span>CR</span></div>
+            </div>
+          </div>
+
+          <div class="results-grid">
+            <div class="result-item"><span>الزمن الإجمالي</span><strong id="results-total" class="mono">00:00.00</strong></div>
+            <div class="result-item"><span>أفضل لفة</span><strong id="results-best" class="mono">00:00.00</strong></div>
+            <div class="result-item"><span>أعلى سرعة</span><strong id="results-top-speed">0 كم/س</strong></div>
+            <div class="result-item"><span>نقاط الانجراف</span><strong id="results-drift">0</strong></div>
+          </div>
+
+          <div id="results-record" class="record-badge hidden">رقم قياسي جديد!</div>
+
+          <div class="results-actions">
+            <button id="results-again" class="btn btn-primary compact">
+              <span class="btn-text"><strong>إعادة السباق</strong><small>حاول تحسين زمنك</small></span>
+            </button>
+            <button id="results-menu" class="btn btn-secondary compact">
+              <span class="btn-text"><strong>القائمة الرئيسية</strong><small>استكشف المهرجان</small></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

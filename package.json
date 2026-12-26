@@ -1,0 +1,18 @@
+{
+  "name": "horizon-rush",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Horizon Rush - a mobile-first 3D open-world arcade racing game.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 3002",
+    "build": "vite build --base ./",
+    "preview": "vite preview --host 0.0.0.0 --port 3002"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "vite": "^7.3.6"
+  }
+}
