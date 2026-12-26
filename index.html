@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="description" content="أسطورة المكعبات — لعبة عالم مفتوح ثلاثية الأبعاد بجرافيك سينمائي تعمل على الجوال والحاسوب.">
+  <title>أسطورة المكعبات — عالم مكعبات سينمائي</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23ffb454' d='M32 4 60 18 32 32 4 18z'/%3E%3Cpath fill='%23c9732a' d='M4 18l28 14v28L4 46z'/%3E%3Cpath fill='%238a4a1d' d='M60 18 32 32v28l28-14z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body data-state="menu">
+<div id="app">
+  <canvas id="game" aria-label="عالم اللعبة" tabindex="-1"></canvas>
+  <div class="screen-vignette" aria-hidden="true"></div>
+
+  <!-- ======================= HUD ======================= -->
+  <div id="hud" hidden>
+    <div class="hud-top">
+      <div class="hud-status glass">
+        <span class="status-icon" id="status-icon" aria-hidden="true">
+          <svg class="ico-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg>
+          <svg class="ico-moon" viewBox="0 0 24 24"><path d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z"/></svg>
+        </span>
+        <span class="status-text">
+          <span class="status-place">جزيرة الكريستال</span>
+          <span class="status-time"><b id="hud-period">الغروب</b><i>·</i><span id="hud-clock">05:12 م</span></span>
+        </span>
+      </div>
+      <div class="hud-actions">
+        <button class="icon-btn glass" id="btn-mute" type="button" aria-label="كتم الصوت" aria-pressed="false" title="الصوت (M)">
+          <svg class="ico-vol-on" viewBox="0 0 24 24"><path d="M4 9.5v5h3.6L12 18.4V5.6L7.6 9.5z"/><path d="M15.4 9.2a4 4 0 0 1 0 5.6M17.9 6.7a7.5 7.5 0 0 1 0 10.6"/></svg>
+          <svg class="ico-vol-off" viewBox="0 0 24 24"><path d="M4 9.5v5h3.6L12 18.4V5.6L7.6 9.5z"/><path d="M15.8 9.6l5 4.8M20.8 9.6l-5 4.8"/></svg>
+        </button>
+        <button class="icon-btn glass" id="btn-pause" type="button" aria-label="إيقاف مؤقت" title="إيقاف مؤقت (Esc)">
+          <svg viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="crosshair" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
+    <div id="mine-meter" aria-hidden="true"><span id="mine-fill"></span></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <div id="hotbar" role="toolbar" aria-label="شريط المكعبات"></div>
+
+    <div id="desktop-hints" class="hints glass" aria-hidden="true">
+      <span><kbd>WASD</kbd> حركة</span>
+      <span><kbd>مسافة</kbd> قفز</span>
+      <span><kbd>زر أيسر</kbd> تكسير</span>
+      <span><kbd>زر أيمن</kbd> بناء</span>
+      <span><kbd>F</kbd> طيران</span>
+    </div>
+
+    <div id="touch-controls">
+      <div class="joystick" id="joystick" aria-label="عصا الحركة">
+        <span class="joy-ring" aria-hidden="true"></span>
+        <div class="joy-knob" id="joy-knob"></div>
+      </div>
+      <div class="touch-cluster">
+        <button class="tbtn tbtn-fly" id="t-fly" type="button" aria-label="تفعيل الطيران"><svg viewBox="0 0 24 24"><path d="M3 15.5c4-1 7-4.4 9-9 2 4.6 5 8 9 9-3.4.3-6.2 1.6-9 4-2.8-2.4-5.6-3.7-9-4z"/></svg><span>طيران</span></button>
+        <button class="tbtn tbtn-down" id="t-down" type="button" aria-label="هبوط"><svg viewBox="0 0 24 24"><path d="M12 4.5v13M6.5 12.5 12 18l5.5-5.5"/></svg><span>هبوط</span></button>
+        <button class="tbtn tbtn-jump" id="t-jump" type="button" aria-label="قفز"><svg viewBox="0 0 24 24"><path d="M12 19.5v-13M6.5 11.5 12 6l5.5 5.5"/></svg><span>قفز</span></button>
+        <button class="tbtn tbtn-mine" id="t-mine" type="button" aria-label="تكسير"><svg viewBox="0 0 24 24"><path d="M4 20 14.5 9.5M9.5 5.2c3.3-1 6.8-.2 9.6 2.3l-2.3 2.3c-1.9-1.6-4.2-2.2-6.6-1.8z"/><path d="M12.2 7.2 16.8 11.8"/></svg><span>احفر</span></button>
+        <button class="tbtn tbtn-place" id="t-place" type="button" aria-label="بناء"><svg viewBox="0 0 24 24"><path d="M12 3.2 20 7.6v8.8L12 20.8 4 16.4V7.6z"/><path d="M4 7.6 12 12l8-4.4M12 12v8.8"/></svg><span>ابنِ</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= START SCREEN ======================= -->
+  <section id="start-screen" aria-label="القائمة الرئيسية">
+    <header class="menu-top">
+      <div class="brand glass">
+        <span class="brand-cube" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>أسطورة المكعبات</span>
+      </div>
+      <div class="menu-chip glass">عالم مفتوح · WebGL2</div>
+    </header>
+
+    <div class="menu-card glass">
+      <p class="eyebrow"><span class="pulse-dot"></span>بناء · استكشاف · غروب لا ينتهي</p>
+      <h1 class="game-title"><span class="t-light">أسطورة</span><span class="t-gold">المكعبات</span></h1>
+      <p class="lead">استكشف جزيرة الكريستال، ابنِ معقلًا فوق البحيرة، وعِش غروبًا سينمائيًا تحت سماء حيّة وظلال متحركة ومياه تنبض بالضوء.</p>
+      <ul class="feature-row">
+        <li><span class="dot gold"></span>جزيرة الكريستال</li>
+        <li><span class="dot teal"></span>سماء وظلال حقيقية</li>
+        <li><span class="dot green"></span>بناء بلا حدود</li>
+      </ul>
+      <div class="quality-row">
+        <span class="quality-label">مستوى الجرافيك</span>
+        <div class="segmented" id="start-quality" role="group" aria-label="مستوى الجرافيك">
+          <button type="button" data-quality="fancy">فاخر</button>
+          <button type="button" data-quality="balanced">متوازن</button>
+          <button type="button" data-quality="performance">سريع</button>
+        </div>
+      </div>
+      <div class="cta-row">
+        <button id="btn-start" class="btn btn-primary" type="button" aria-label="Start game">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z" fill="currentColor" stroke="none"/></svg>
+          <span>ابدأ المغامرة</span>
+        </button>
+        <button id="btn-howto" class="btn btn-ghost" type="button" aria-expanded="false" aria-controls="howto">كيف ألعب؟</button>
+      </div>
+      <div id="howto" class="howto" hidden>
+        <div><b>على الجوال</b><span>العصا اليسرى للحركة، اسحب الشاشة للنظر، وأزرار اليمين للحفر والبناء والقفز. اضغط «طيران» للتحليق، وزر «هبوط» للنزول.</span></div>
+        <div><b>على الحاسوب</b><span>WASD للحركة، الفأرة للنظر، الزر الأيسر للحفر والأيمن للبناء، مسافة مرتين للطيران، الأرقام أو عجلة الفأرة لاختيار مكعب.</span></div>
+      </div>
+    </div>
+
+    <footer class="menu-foot">
+      <span class="foot-chip glass"><i class="dot gold"></i>ظلال شمسية ومياه متعرجة</span>
+      <span class="foot-chip glass"><i class="dot teal"></i>توهج سينمائي وضباب جوي</span>
+      <span class="foot-chip glass"><i class="dot green"></i>يُحفظ بناؤك تلقائيًا</span>
+    </footer>
+  </section>
+
+  <!-- ======================= PAUSE ======================= -->
+  <section id="pause-screen" hidden aria-label="قائمة الإيقاف المؤقت">
+    <div class="pause-card glass" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+      <div class="pause-head">
+        <div>
+          <p class="eyebrow"><span class="pulse-dot"></span>اللعبة متوقفة</p>
+          <h2 id="pause-title">توقف مؤقت</h2>
+        </div>
+        <button class="icon-btn glass" id="btn-close-pause" type="button" aria-label="متابعة اللعب"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+
+      <div class="setting setting-quality">
+        <div class="setting-head"><span>مستوى الجرافيك</span><em id="pause-quality-note">فاخر</em></div>
+        <div class="segmented" id="pause-quality" role="group" aria-label="مستوى الجرافيك">
+          <button type="button" data-quality="fancy">فاخر</button>
+          <button type="button" data-quality="balanced">متوازن</button>
+          <button type="button" data-quality="performance">سريع</button>
+        </div>
+      </div>
+
+      <div class="setting setting-time">
+        <div class="setting-head"><span>الوقت من اليوم</span><em id="pause-time-label">الغروب · 05:12 م</em></div>
+        <input id="time-slider" class="slider" type="range" min="0" max="24" step="0.05" value="17.2" dir="ltr" aria-label="الوقت من اليوم">
+        <div class="time-presets" id="time-presets">
+          <button type="button" data-hour="5.9">الفجر</button>
+          <button type="button" data-hour="12.5">الظهيرة</button>
+          <button type="button" data-hour="17.25">الغروب</button>
+          <button type="button" data-hour="22.5">الليل</button>
+        </div>
+      </div>
+
+      <div class="setting-grid">
+        <div class="setting">
+          <div class="setting-head"><span>حساسية النظر</span><em id="sens-label">1.0×</em></div>
+          <input id="sens-slider" class="slider" type="range" min="0.4" max="2" step="0.05" value="1" dir="ltr" aria-label="حساسية النظر">
+        </div>
+        <div class="setting setting-switch">
+          <div class="setting-head"><span>تعاقب الليل والنهار</span><em id="flow-label">مفعّل</em></div>
+          <button id="flow-toggle" class="switch" type="button" role="switch" aria-checked="true" aria-label="تعاقب الليل والنهار"><i></i></button>
+        </div>
+      </div>
+
+      <div class="pause-actions">
+        <button id="btn-resume" class="btn btn-primary" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z" fill="currentColor" stroke="none"/></svg>
+          <span>متابعة اللعب</span>
+        </button>
+        <button id="btn-respawn" class="btn btn-ghost" type="button">العودة لنقطة البداية</button>
+        <button id="btn-reset" class="btn btn-danger-ghost" type="button">حذف العالم</button>
+      </div>
+      <p class="pause-note">يتوقف العالم تلقائيًا عند مغادرتك الصفحة، ويُحفظ بناؤك في متصفحك.</p>
+    </div>
+  </section>
+
+  <div id="fade" aria-hidden="true"></div>
+
+  <div id="fatal" hidden role="alert">
+    <div class="fatal-card glass">
+      <h2>تعذّر تشغيل اللعبة</h2>
+      <p id="fatal-msg">يبدو أن متصفحك لا يدعم WebGL2. جرّب تحديث المتصفح أو تفعيل تسريع الرسوميات.</p>
+      <button class="btn btn-primary" type="button" onclick="location.reload()">إعادة المحاولة</button>
+    </div>
+  </div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
