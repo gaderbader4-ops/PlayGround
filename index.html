@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#050a18" />
+    <meta
+      name="description"
+      content="Afterglow: Tidelight Reach — a quiet stacking game above the clouds. Hold the Resonance Tether, steady the swaying spire, and relight the Lantern Crown."
+    />
+    <title>Afterglow · Tidelight Reach</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23050a18'/%3E%3Cpath d='M32 9 55 21 32 33 9 21Z' fill='%237ff5e0'/%3E%3Cpath d='M9 32 32 44 55 32v9L32 53 9 41Z' fill='%23ffd27a'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body data-screen="home">
+    <div id="app">
+      <canvas id="world" aria-label="Afterglow: a floating city tower above a luminous cloud sea."></canvas>
+      <div id="vignette" aria-hidden="true"></div>
+
+      <header id="topbar">
+        <button id="brand-button" class="brand" type="button" aria-label="Afterglow home">
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+            <defs>
+              <linearGradient id="brand-a" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#c8fff4" />
+                <stop offset="1" stop-color="#5fd8e8" />
+              </linearGradient>
+              <linearGradient id="brand-b" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#ffe9b0" />
+                <stop offset="1" stop-color="#ff9f7a" />
+              </linearGradient>
+            </defs>
+            <path d="M16 3 29 10 16 17 3 10Z" fill="url(#brand-a)" />
+            <path d="M3 16 16 23 29 16v4L16 27 3 20Z" fill="url(#brand-b)" opacity=".9" />
+            <path d="M3 23 16 30 29 23v3L16 33 3 26Z" fill="#7ff5e0" opacity=".55" />
+          </svg>
+          <span class="brand-text"><strong>AFTERGLOW</strong><small>TIDELIGHT REACH</small></span>
+        </button>
+
+        <div class="top-actions">
+          <button id="how-button" class="ghost-btn home-only" type="button">How to play</button>
+          <button id="sound-button" class="icon-btn" type="button" aria-label="Mute sound" title="Sound (M)">
+            <svg class="icon-on" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9.5v5h3.4l4.6 3.8V5.7L7.4 9.5H4Z" />
+              <path d="M15.5 9a4.4 4.4 0 0 1 0 6M18.2 6.4a8.2 8.2 0 0 1 0 11.2" />
+            </svg>
+            <svg class="icon-off" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9.5v5h3.4l4.6 3.8V5.7L7.4 9.5H4Z" />
+              <path d="m16 9.5 5 5m0-5-5 5" />
+            </svg>
+          </button>
+          <button id="pause-button" class="icon-btn game-only" type="button" aria-label="Pause game" title="Pause (P)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8.5 5.5v13M15.5 5.5v13" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <section id="hud" class="game-only" aria-label="Game status">
+        <div class="hud-top">
+          <div class="hud-sector">
+            <span class="eyebrow" id="sector-kicker">SECTOR 01 / 03</span>
+            <strong id="sector-name">Driftglass Shallows</strong>
+            <div class="sector-track" aria-hidden="true">
+              <i><b id="sector-fill-0"></b></i>
+              <i><b id="sector-fill-1"></b></i>
+              <i><b id="sector-fill-2"></b></i>
+            </div>
+          </div>
+          <div class="hud-floor">
+            <span class="eyebrow">FLOOR</span>
+            <div><strong id="floor-count">00</strong><span>/ 24</span></div>
+          </div>
+          <div class="hud-score">
+            <span class="eyebrow">LIGHT GATHERED</span>
+            <strong id="score">0</strong>
+            <span id="harmony-badge" hidden>HARMONY ×2</span>
+          </div>
+        </div>
+
+        <div id="surge-banner" hidden>
+          <span class="surge-wave" aria-hidden="true">≈</span>
+          <span id="surge-text">TIDE SURGE · DRIFT REVERSED</span>
+        </div>
+
+        <div id="announcement" aria-live="polite"></div>
+
+        <div class="hud-bottom">
+          <div class="hud-left">
+            <div class="sparks" id="sparks" aria-label="3 sparks remaining">
+              <i class="spark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6 14.5 9.5 22.4 12 14.5 14.5 12 22.4 9.5 14.5 1.6 12 9.5 9.5Z" /></svg></i>
+              <i class="spark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6 14.5 9.5 22.4 12 14.5 14.5 12 22.4 9.5 14.5 1.6 12 9.5 9.5Z" /></svg></i>
+              <i class="spark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6 14.5 9.5 22.4 12 14.5 14.5 12 22.4 9.5 14.5 1.6 12 9.5 9.5Z" /></svg></i>
+            </div>
+            <p id="mote-message" class="mote-msg" role="status">Hold to tether. Release to set.</p>
+          </div>
+
+          <div class="tether-panel" id="tether-panel">
+            <div class="tether-head">
+              <span id="tether-label">HOLD TO TETHER</span>
+              <span id="tether-pct">0%</span>
+            </div>
+            <div class="tether-track" aria-hidden="true">
+              <b id="tether-fill"></b>
+              <i></i>
+            </div>
+            <button id="tether-button" type="button" aria-label="Hold to tether, release to set the floor">
+              <span class="tether-dot" aria-hidden="true"></span>
+              <span id="tether-button-text">HOLD TO TETHER</span>
+              <kbd>SPACE</kbd>
+            </button>
+          </div>
+
+          <div class="hud-right">
+            <div class="width-stat">
+              <span class="eyebrow">FLOOR WIDTH</span>
+              <strong id="width-pct">100%</strong>
+            </div>
+            <div class="width-track" aria-hidden="true"><b id="width-fill"></b></div>
+            <div class="combo-stat">
+              <span class="eyebrow">COMBO</span>
+              <strong id="combo-count">×0</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <main id="home-screen">
+        <div class="home-copy">
+          <div class="eyebrow"><span class="little-line"></span> A NEW ASCENT ABOVE THE CLOUDS</div>
+          <h1>AFTER<span>GLOW</span></h1>
+          <div class="home-subtitle">TIDELIGHT REACH</div>
+          <p class="home-lead">
+            The lantern city has gone dark. Hold the light. Steady the spire. Bring it home.
+          </p>
+          <div class="home-chips">
+            <span>24 floors</span>
+            <span>3 sectors</span>
+            <span class="chip-new">New mechanic · Resonance Tether</span>
+          </div>
+          <div class="home-cta">
+            <button id="play-button" class="primary-btn" type="button" aria-label="Play">
+              <span>Begin the ascent</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" /></svg>
+            </button>
+            <button id="how-button-2" class="secondary-btn" type="button">How to play</button>
+          </div>
+          <div class="home-stats">
+            <div><span>BEST LIGHT</span><strong id="stat-best">0</strong></div>
+            <div><span>HIGHEST FLOOR</span><strong id="stat-floor">0 / 24</strong></div>
+            <div><span>ASCENTS</span><strong id="stat-ascents">0</strong></div>
+          </div>
+        </div>
+
+        <aside class="home-quote" aria-label="A note from Mote">
+          <svg class="mote-avatar" viewBox="0 0 64 64" aria-hidden="true">
+            <defs>
+              <radialGradient id="mote-body" cx=".35" cy=".28" r=".85">
+                <stop offset="0" stop-color="#fffaf0" />
+                <stop offset=".62" stop-color="#d7e7ef" />
+                <stop offset="1" stop-color="#8fb6c9" />
+              </radialGradient>
+            </defs>
+            <ellipse cx="32" cy="57" rx="15" ry="3.5" fill="rgba(127,245,224,.18)" />
+            <path d="M12 35c-6 2-8 8-7 13 5-1 9-4 11-9" fill="#ff8f7a" />
+            <path d="M20 19 13 10l11 4" fill="#7ff5e0" />
+            <circle cx="32" cy="32" r="19" fill="url(#mote-body)" stroke="#0b1a2e" stroke-width="2" />
+            <rect x="25" y="24" width="25" height="16" rx="8" fill="#0b1a2e" />
+            <circle cx="40" cy="32" r="5" fill="#7ff5e0" />
+            <circle cx="41.6" cy="30.4" r="1.8" fill="#fff" />
+            <path d="M32 51v5" stroke="#ffd27a" stroke-width="2" />
+            <circle cx="32" cy="58" r="4" fill="#ffd27a" />
+          </svg>
+          <p>“I’ll keep the line steady. You bring the light.”</p>
+          <span>MOTE · REPAIR DRONE</span>
+        </aside>
+
+        <footer class="home-footer">
+          <span><kbd>HOLD</kbd> to tether <kbd>RELEASE</kbd> to set</span>
+          <span>P pause · M sound</span>
+        </footer>
+      </main>
+
+      <!-- How to play -->
+      <div id="how-modal" class="modal" hidden>
+        <div class="modal-card how-card" role="dialog" aria-modal="true" aria-labelledby="how-title">
+          <button class="modal-close" type="button" data-close="how-modal" aria-label="Close how to play">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+          </button>
+          <div class="eyebrow">FIELD NOTES · TIDELIGHT REACH</div>
+          <h2 id="how-title">How to climb the tide</h2>
+          <p class="modal-lead">A quiet stacking game with a living spire. Three small ideas are all you need.</p>
+          <div class="how-grid">
+            <article class="how-step">
+              <span class="step-no">01</span>
+              <div class="step-icon" aria-hidden="true">
+                <svg viewBox="0 0 32 32"><rect x="5" y="19" width="22" height="6" rx="2" /><rect x="9" y="11" width="14" height="6" rx="2" opacity=".65" /><path d="M16 3v5m-3-2 3 3 3-3" /></svg>
+              </div>
+              <h3>Stack the spire</h3>
+              <p>Floors drift across the gap. Set each one on the floor below. Perfect drops keep the floor wide; near misses trim it.</p>
+            </article>
+            <article class="how-step how-step-new">
+              <span class="step-no">02</span>
+              <span class="new-tag">NEW MECHANIC</span>
+              <div class="step-icon" aria-hidden="true">
+                <svg viewBox="0 0 32 32"><circle cx="8" cy="22" r="4" /><circle cx="24" cy="10" r="4" /><path d="M11 19c4-1 7-4 10-6M14 22c3 1 6 0 8-2" /></svg>
+              </div>
+              <h3>Resonance Tether</h3>
+              <p>Hold to pull the drifting floor toward the mooring ring and slow it down. Release to set it. Hold too long and the line snaps.</p>
+            </article>
+            <article class="how-step how-step-fresh">
+              <span class="step-no">03</span>
+              <span class="new-tag fresh">FRESH CHALLENGE</span>
+              <div class="step-icon" aria-hidden="true">
+                <svg viewBox="0 0 32 32"><path d="M4 20c4-6 8 6 12 0s8 6 12 0M4 26c4-6 8 6 12 0s8 6 12 0" /><path d="M16 4v8m-4-4h8" /></svg>
+              </div>
+              <h3>Tide Sway &amp; Surges</h3>
+              <p>The higher you climb, the more the spire sways. Every sixth floor, a tide surge reverses and quickens the drift.</p>
+            </article>
+          </div>
+          <div class="how-controls">
+            <div><kbd>HOLD</kbd><span>Mouse, touch or Space — tether the floor</span></div>
+            <div><kbd>RELEASE</kbd><span>Let go to set the floor</span></div>
+            <div><kbd>P</kbd><span>Pause</span></div>
+            <div><kbd>M</kbd><span>Sound on / off</span></div>
+          </div>
+          <div class="modal-actions">
+            <button class="primary-btn" type="button" data-close="how-modal" aria-label="Start climbing">
+              <span>Start climbing</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" /></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause -->
+      <div id="pause-modal" class="modal" hidden>
+        <div class="modal-card pause-card" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+          <div class="eyebrow">PAUSED</div>
+          <h2 id="pause-title">The tide waits.</h2>
+          <p class="modal-lead">Mote is holding the line. Take a breath, then pick up where you left off.</p>
+          <div class="mini-stats">
+            <div><span>FLOOR</span><strong id="pause-floor">00 / 24</strong></div>
+            <div><span>LIGHT</span><strong id="pause-score">0</strong></div>
+            <div><span>SPARKS</span><strong id="pause-sparks">3</strong></div>
+          </div>
+          <div class="modal-actions">
+            <button id="resume-button" class="primary-btn" type="button">
+              <span>Resume</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5v13l11-6.5-11-6.5Z" /></svg>
+            </button>
+            <button id="pause-restart-button" class="secondary-btn" type="button">Restart climb</button>
+            <button id="pause-home-button" class="text-btn" type="button">Leave to home</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result -->
+      <div id="result-modal" class="modal" hidden>
+        <div class="modal-card result-card" role="dialog" aria-modal="true" aria-labelledby="result-title">
+          <div class="result-emblem" id="result-emblem" aria-hidden="true"></div>
+          <div class="eyebrow" id="result-kicker">ASCENT COMPLETE</div>
+          <h2 id="result-title">Tidelight restored</h2>
+          <p class="modal-lead" id="result-lead"></p>
+          <div class="result-rank" id="result-rank"></div>
+          <div class="result-stats">
+            <div><span>LIGHT GATHERED</span><strong id="result-score">0</strong></div>
+            <div><span>FLOORS</span><strong id="result-floor">0 / 24</strong></div>
+            <div><span>PERFECT DROPS</span><strong id="result-perfects">0</strong></div>
+            <div><span>BEST COMBO</span><strong id="result-combo">×0</strong></div>
+            <div><span>TIME</span><strong id="result-time">0:00</strong></div>
+            <div><span>BEST LIGHT</span><strong id="result-best">0</strong></div>
+          </div>
+          <p class="result-quote" id="result-quote"></p>
+          <div class="modal-actions">
+            <button id="result-again-button" class="primary-btn" type="button">
+              <span id="result-again-text">Climb again</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" /></svg>
+            </button>
+            <button id="result-home-button" class="secondary-btn" type="button">Back to home</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/core.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/render-bg.js"></script>
+    <script src="js/render-tower.js"></script>
+    <script src="game.js"></script>
+  </body>
+</html>
