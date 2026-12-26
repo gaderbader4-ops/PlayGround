@@ -50,6 +50,12 @@ export function drawVehicle(ctx, v, t, night, o = {}) {
     ctx.restore();
   }
 
+  // extruded body base: gives every car a raised, 3D silhouette above its shadow
+  ctx.save(); ctx.translate(1.2, 3.6); ctx.rotate(v.angle);
+  ctx.fillStyle = shade(color, -0.58);
+  rr(ctx, -l / 2, -w / 2, l, w, Math.min(w * 0.34, 12)); ctx.fill();
+  ctx.restore();
+
   ctx.rotate(v.angle);
 
   // wheels

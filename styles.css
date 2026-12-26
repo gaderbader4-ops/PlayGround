@@ -554,7 +554,8 @@ body.touch .toast-stack{pointer-events:none}
   body.touch .weapon-hud{bottom:calc(160px + var(--safe-b));right:calc(10px + var(--safe-r));padding:4px 8px}
   body.touch .toast-stack{bottom:calc(158px + var(--safe-b))}
   .toast{font-size:10.5px;padding:5px 10px}
-  .sheet{max-height:96vh;border-radius:18px}
+  .overlay{padding:calc(8px + var(--safe-t)) calc(10px + var(--safe-r)) calc(8px + var(--safe-b)) calc(10px + var(--safe-l))}
+  .sheet{max-height:calc(100vh - 16px - var(--safe-t) - var(--safe-b));max-height:calc(100dvh - 16px - var(--safe-t) - var(--safe-b));border-radius:18px}
   .sheet-head{padding:10px 16px 8px}.sheet-head h2{font-size:17px}
   .sheet-body{padding:10px 16px}
   .sheet-foot{padding:8px 16px calc(9px + var(--safe-b))}

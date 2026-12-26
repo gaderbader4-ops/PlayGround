@@ -1,15 +1,21 @@
 {
+  "id": "./",
   "name": "VICE 6 — عالم مفتوح للجوال",
   "short_name": "VICE 6",
   "description": "لعبة عالم مفتوح للجوال بإلهام من أجواء GTA: مهام، سيارات، مطاردات شرطة وراديو حي.",
   "start_url": "./",
+  "scope": "./",
   "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
   "orientation": "any",
   "background_color": "#070812",
-  "theme_color": "#ff2e88",
+  "theme_color": "#090814",
   "lang": "ar",
   "dir": "rtl",
+  "categories": ["games", "action"],
   "icons": [
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }

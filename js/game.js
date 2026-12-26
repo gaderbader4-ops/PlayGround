@@ -2295,7 +2295,7 @@ function updatePeds(dt) {
 }
 
 /* --------------------------- context / interaction ---------------------- */
-function nearPOI(extra = 0, list = ['safehouse', 'garage', 'hospital', 'ammo', 'burger']) {
+function nearestPOI(extra = 0, list = ['safehouse', 'garage', 'hospital', 'ammo', 'burger']) {
   let best = null, bd = Infinity;
   for (const id of list) {
     const p = POI[id];
@@ -2303,7 +2303,7 @@ function nearPOI(extra = 0, list = ['safehouse', 'garage', 'hospital', 'ammo', '
     const d = Math.hypot(player.x - p.x, player.y - p.y);
     if (d <= p.r + extra && d < bd) { bd = d; best = p; }
   }
-  return best;
+  return best ? { poi: best, d: bd } : null;
 }
 
 function poiContext(poi) {
@@ -2347,18 +2347,21 @@ function setContext(ctx) {
 function computeContext() {
   let ctx = null;
   if (state.mode !== 'playing' || state.gameOver || openSet.size) { setContext(null); return; }
-  // 1) Mission offer at the golden start marker
+  // 0) Mission offer at the golden start marker (competed against nearby POIs by distance)
+  let offer = null, offerD = Infinity;
   if (!state.mission && state.missionIndex < MISSIONS.length) {
     const def = MISSIONS[state.missionIndex];
     const s = def.start;
-    if (Math.hypot(player.x - s.x, player.y - s.y) <= s.r) {
-      ctx = { key: 'mission-' + state.missionIndex, short: 'ابدأ', icon: 'i-flag', label: `ابدأ المهمة: ${def.title}`, glow: true, action: () => offerMission(state.missionIndex) };
+    const d = Math.hypot(player.x - s.x, player.y - s.y);
+    if (d <= s.r) {
+      offerD = d;
+      offer = { key: 'mission-' + state.missionIndex, short: 'ابدأ', icon: 'i-flag', label: `ابدأ المهمة: ${def.title}`, glow: true, action: () => offerMission(state.missionIndex) };
     }
   }
   const m = state.mission;
   const step = m ? m.def.steps[m.stepIndex] : null;
-  // 2) The mission vehicle you are asked to enter takes priority over POIs
-  if (!ctx && step && step.type === 'enterVehicle' && !player.car) {
+  // 1) The mission vehicle you are asked to enter takes priority over POIs
+  if (step && step.type === 'enterVehicle' && !player.car) {
     const v = findVehicleByTag(m.vehicleTag);
     const range = Math.max(84, (step.radius || 40) + 34);
     if (v && Math.hypot(player.x - v.x, player.y - v.y) <= range) {
@@ -2366,27 +2369,34 @@ function computeContext() {
     }
   }
   if (player.car) {
-    // In a vehicle: only the garage is actionable while seated; otherwise offer exit
+    // In a vehicle: garage or mission offer are the only POIs available; otherwise offer exit.
+    let garage = null, garageD = Infinity;
     if (!ctx) {
       const g = POI.garage;
-      const d = Math.hypot(player.x - g.x, player.y - g.y);
+      garageD = Math.hypot(player.x - g.x, player.y - g.y);
       const needs = state.wanted > 0 || player.car.hp < player.car.maxHp - 0.5;
-      if (d <= g.r + 26 && needs) ctx = poiContext(g);
+      if (garageD <= g.r + 26 && needs) garage = poiContext(g);
     }
+    if (!ctx && garage && (!offer || garageD <= offerD)) ctx = garage;
+    else if (!ctx && offer) ctx = offer;
+    else if (!ctx && garage) ctx = garage;
     if (!ctx) {
       ctx = { key: 'exit-' + player.car.id, short: 'انزل', icon: 'i-exit', label: 'انزل من السيارة', action: () => exitVehicle() };
     }
-  } else {
-    if (!ctx) {
-      const poi = nearPOI(0);
-      if (poi) ctx = poiContext(poi);
-    }
-    if (!ctx) {
+  } else if (!ctx) {
+    let foot = null, footD = Infinity;
+    const hit = nearestPOI(0);
+    if (hit) { foot = poiContext(hit.poi); footD = hit.d; }
+    if (!foot) {
       const v = nearestEnterableVehicle(78);
       if (v) {
-        ctx = { key: 'enter-' + v.id, short: 'اركب', icon: 'i-car', label: `اركب ${v.spec.name}`, action: () => enterVehicle(v) };
+        foot = { key: 'enter-' + v.id, short: 'اركب', icon: 'i-car', label: `اركب ${v.spec.name}`, action: () => enterVehicle(v) };
+        footD = Math.hypot(player.x - v.x, player.y - v.y);
       }
     }
+    if (offer && (!foot || offerD <= footD)) ctx = offer;
+    else if (foot) ctx = foot;
+    else if (offer) ctx = offer;
   }
   setContext(ctx);
 }
@@ -3459,6 +3469,9 @@ function init() {
   updateContinueButton();
   state.night = nightAmount(state.hour);
   requestAnimationFrame(frame);
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
 }
 
 init();
